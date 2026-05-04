@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import cl.unab.backend.exception.DuplicateResourceException;
+import cl.unab.backend.exception.ResourceNotFoundException;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -19,9 +22,9 @@ public class UserService {
     public UserResponse createUser(UserCreateRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new DuplicateResourceException("Email already exists");
         }
-
+    
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(request.getPassword()); // luego la encriptamos
@@ -52,7 +55,7 @@ public class UserService {
 
     public UserResponse getUserByEmail(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         return new UserResponse(
                 user.getId(),
